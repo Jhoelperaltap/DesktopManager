@@ -342,7 +342,4 @@ MIT License - see [LICENSE](./LICENSE) for details.
 
 ## Support
 
-For issues and questions:
-- GitHub Issues: <repository-url>/issues
-- Documentation: <docs-url>
-- Email: support@example.com
+- Email: support@ejsupportit.com
