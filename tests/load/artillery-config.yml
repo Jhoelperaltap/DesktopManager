@@ -1,0 +1,75 @@
+config:
+  target: "http://localhost:8000"
+  phases:
+    - duration: 120
+      arrivalRate: 10
+      name: "Warm up"
+    - duration: 300
+      arrivalRate: 50
+      name: "Sustained load"
+    - duration: 120
+      arrivalRate: 100
+      name: "Peak load"
+  processor: "./processor.js"
+  
+scenarios:
+  - name: "Complete user flow"
+    flow:
+      - post:
+          url: "/api/auth/login/"
+          json:
+            username: "testuser"
+            password: "testpass123"
+          capture:
+            - json: "$.access"
+              as: "token"
+      
+      - get:
+          url: "/api/agents/"
+          headers:
+            Authorization: "Bearer {{ token }}"
+          capture:
+            - json: "$[0].agent_id"
+              as: "agentId"
+      
+      - post:
+          url: "/api/sessions/"
+          headers:
+            Authorization: "Bearer {{ token }}"
+          json:
+            agent_id: "{{ agentId }}"
+          capture:
+            - json: "$.session_id"
+              as: "sessionId"
+      
+      - think: 5
+      
+      - post:
+          url: "/api/sessions/{{ sessionId }}/events/"
+          headers:
+            Authorization: "Bearer {{ token }}"
+          json:
+            event_type: "connection_established"
+            details: {}
+      
+      - think: 30
+      
+      - post:
+          url: "/api/sessions/{{ sessionId }}/end/"
+          headers:
+            Authorization: "Bearer {{ token }}"
+
+  - name: "Agent heartbeats"
+    engine: "ws"
+    flow:
+      - connect:
+          target: "ws://localhost:3000/socket.io/?EIO=4&transport=websocket"
+      
+      - send:
+          payload: '{"type":"register_agent","data":{"agent_id":"artillery-agent-{{ $randomString() }}","hostname":"artillery-host"}}'
+      
+      - loop:
+          - send:
+              payload: '{"type":"heartbeat","data":{"agent_id":"artillery-agent-{{ $randomString() }}"}}'
+          - think: 30
+        count: 10

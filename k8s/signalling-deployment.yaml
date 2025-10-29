@@ -1,0 +1,121 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: signalling
+  namespace: remote-desktop
+  labels:
+    app: signalling
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: signalling
+  template:
+    metadata:
+      labels:
+        app: signalling
+    spec:
+      containers:
+      - name: signalling
+        image: remote-desktop/signalling:latest
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 3000
+          name: http
+        env:
+        - name: PORT
+          valueFrom:
+            configMapKeyRef:
+              name: remote-desktop-config
+              key: SIGNALLING_PORT
+        - name: NODE_ENV
+          valueFrom:
+            configMapKeyRef:
+              name: remote-desktop-config
+              key: NODE_ENV
+        - name: LOG_LEVEL
+          valueFrom:
+            configMapKeyRef:
+              name: remote-desktop-config
+              key: LOG_LEVEL
+        - name: DATABASE_URL
+          value: "postgres://$(DB_USER):$(DB_PASSWORD)@$(DB_HOST):$(DB_PORT)/$(DB_NAME)"
+        - name: REDIS_URL
+          value: "redis://:$(REDIS_PASSWORD)@$(REDIS_HOST):$(REDIS_PORT)"
+        - name: JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: remote-desktop-secrets
+              key: JWT_SECRET
+        - name: DB_USER
+          valueFrom:
+            configMapKeyRef:
+              name: remote-desktop-config
+              key: DB_USER
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: remote-desktop-secrets
+              key: DB_PASSWORD
+        - name: DB_HOST
+          valueFrom:
+            configMapKeyRef:
+              name: remote-desktop-config
+              key: DB_HOST
+        - name: DB_PORT
+          valueFrom:
+            configMapKeyRef:
+              name: remote-desktop-config
+              key: DB_PORT
+        - name: DB_NAME
+          valueFrom:
+            configMapKeyRef:
+              name: remote-desktop-config
+              key: DB_NAME
+        - name: REDIS_HOST
+          valueFrom:
+            configMapKeyRef:
+              name: remote-desktop-config
+              key: REDIS_HOST
+        - name: REDIS_PORT
+          valueFrom:
+            configMapKeyRef:
+              name: remote-desktop-config
+              key: REDIS_PORT
+        - name: REDIS_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: remote-desktop-secrets
+              key: REDIS_PASSWORD
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 3000
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 3000
+          initialDelaySeconds: 5
+          periodSeconds: 5
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: signalling-service
+  namespace: remote-desktop
+spec:
+  selector:
+    app: signalling
+  ports:
+  - port: 3000
+    targetPort: 3000
+  type: ClusterIP

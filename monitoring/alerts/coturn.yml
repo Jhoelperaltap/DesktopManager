@@ -1,0 +1,80 @@
+groups:
+  - name: coturn_alerts
+    interval: 30s
+    rules:
+      # TURN server down
+      - alert: CoturnInstanceDown
+        expr: up{job=~"coturn.*"} == 0
+        for: 2m
+        labels:
+          severity: critical
+          component: coturn
+        annotations:
+          summary: "TURN server instance {{ $labels.instance }} is down"
+          description: "TURN server {{ $labels.instance }} has been down for more than 2 minutes"
+      
+      # High bandwidth usage
+      - alert: CoturnHighBandwidth
+        expr: rate(coturn_traffic_peer_bytes_total[5m]) > 100000000
+        for: 5m
+        labels:
+          severity: warning
+          component: coturn
+        annotations:
+          summary: "High bandwidth usage on {{ $labels.instance }}"
+          description: "TURN server {{ $labels.instance }} is using {{ $value | humanize }}B/s"
+      
+      # High allocation count
+      - alert: CoturnHighAllocations
+        expr: coturn_allocations_total > 80
+        for: 5m
+        labels:
+          severity: warning
+          component: coturn
+        annotations:
+          summary: "High allocation count on {{ $labels.instance }}"
+          description: "TURN server {{ $labels.instance }} has {{ $value }} active allocations"
+      
+      # Memory usage high
+      - alert: CoturnHighMemory
+        expr: (container_memory_usage_bytes{name=~".*coturn.*"} / container_spec_memory_limit_bytes{name=~".*coturn.*"}) > 0.85
+        for: 5m
+        labels:
+          severity: warning
+          component: coturn
+        annotations:
+          summary: "High memory usage on {{ $labels.name }}"
+          description: "TURN server {{ $labels.name }} is using {{ $value | humanizePercentage }} of memory"
+      
+      # CPU usage high
+      - alert: CoturnHighCPU
+        expr: rate(container_cpu_usage_seconds_total{name=~".*coturn.*"}[5m]) > 1.5
+        for: 5m
+        labels:
+          severity: warning
+          component: coturn
+        annotations:
+          summary: "High CPU usage on {{ $labels.name }}"
+          description: "TURN server {{ $labels.name }} is using {{ $value | humanize }} CPU cores"
+      
+      # HAProxy backend down
+      - alert: HAProxyBackendDown
+        expr: haproxy_backend_up{backend=~"turn.*"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          component: haproxy
+        annotations:
+          summary: "HAProxy backend {{ $labels.backend }} is down"
+          description: "HAProxy cannot reach backend {{ $labels.backend }}"
+      
+      # All TURN servers down
+      - alert: AllCoturnInstancesDown
+        expr: count(up{job=~"coturn.*"} == 1) == 0
+        for: 1m
+        labels:
+          severity: critical
+          component: coturn
+        annotations:
+          summary: "All TURN servers are down"
+          description: "All TURN server instances are unreachable. Service is completely down!"

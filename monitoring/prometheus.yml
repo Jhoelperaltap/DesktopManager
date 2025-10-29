@@ -1,0 +1,84 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    cluster: 'remote-desktop-prod'
+    environment: 'production'
+
+# Alertmanager configuration
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+            - alertmanager:9093
+
+# Load rules once and periodically evaluate them
+rule_files:
+  - "alerts/*.yml"
+
+# Scrape configurations
+scrape_configs:
+  # Signalling server metrics
+  - job_name: 'signalling'
+    static_configs:
+      - targets: ['signalling:3000']
+    metrics_path: '/metrics'
+    
+  # Backend API metrics
+  - job_name: 'backend'
+    static_configs:
+      - targets: ['backend:8000']
+    metrics_path: '/metrics'
+    
+  # PostgreSQL metrics
+  - job_name: 'postgres'
+    static_configs:
+      - targets: ['postgres-exporter:9187']
+    
+  # Redis metrics
+  - job_name: 'redis'
+    static_configs:
+      - targets: ['redis-exporter:9121']
+    
+  # coturn metrics - Instance 1
+  - job_name: 'coturn1'
+    static_configs:
+      - targets: ['coturn1:9641']
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: instance
+        replacement: 'coturn1'
+  
+  # coturn metrics - Instance 2
+  - job_name: 'coturn2'
+    static_configs:
+      - targets: ['coturn2:9641']
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: instance
+        replacement: 'coturn2'
+  
+  # coturn metrics - Instance 3
+  - job_name: 'coturn3'
+    static_configs:
+      - targets: ['coturn3:9641']
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: instance
+        replacement: 'coturn3'
+  
+  # Node exporter (system metrics)
+  - job_name: 'node'
+    static_configs:
+      - targets: ['node-exporter:9100']
+    
+  # Nginx metrics
+  - job_name: 'nginx'
+    static_configs:
+      - targets: ['nginx-exporter:9113']
+    
+  # HAProxy metrics
+  - job_name: 'haproxy'
+    static_configs:
+      - targets: ['haproxy:8404']
+    metrics_path: '/stats;csv'

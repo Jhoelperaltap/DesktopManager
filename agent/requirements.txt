@@ -1,0 +1,39 @@
+# Remote Desktop Agent Dependencies
+
+# WebSocket client
+python-socketio[asyncio-client]==5.11.0
+
+# HTTP requests
+requests==2.31.0
+
+# Screen capture
+Pillow==10.2.0
+mss==9.0.1
+
+# Remote control
+pyautogui==0.9.54
+pynput==1.7.6
+
+# System monitoring
+psutil==5.9.8
+
+# WebRTC
+aiortc==1.6.0
+av==11.0.0
+
+# Cryptography
+cryptography==42.0.0
+
+# Configuration
+python-dotenv==1.0.0
+
+# File transfer
+aiofiles==23.2.1
+
+# Security
+keyring==24.3.0
+
+pytest==7.4.3
+pytest-asyncio==0.23.2
+pytest-cov==4.1.0
+pytest-mock==3.12.0

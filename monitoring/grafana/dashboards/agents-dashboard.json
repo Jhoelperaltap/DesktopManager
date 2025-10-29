@@ -1,0 +1,113 @@
+{
+  "dashboard": {
+    "title": "Agents Status",
+    "tags": ["agents", "monitoring"],
+    "timezone": "browser",
+    "panels": [
+      {
+        "id": 1,
+        "title": "Online Agents",
+        "type": "stat",
+        "targets": [
+          {
+            "expr": "count(agents_online{status=\"online\"})",
+            "legendFormat": "Online"
+          }
+        ],
+        "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 }
+      },
+      {
+        "id": 2,
+        "title": "Offline Agents",
+        "type": "stat",
+        "targets": [
+          {
+            "expr": "count(agents_online{status=\"offline\"})",
+            "legendFormat": "Offline"
+          }
+        ],
+        "gridPos": { "h": 4, "w": 6, "x": 6, "y": 0 }
+      },
+      {
+        "id": 3,
+        "title": "Agent Heartbeat Failures",
+        "type": "stat",
+        "targets": [
+          {
+            "expr": "sum(increase(agent_heartbeat_failures_total[1h]))",
+            "legendFormat": "Failures"
+          }
+        ],
+        "gridPos": { "h": 4, "w": 6, "x": 12, "y": 0 }
+      },
+      {
+        "id": 4,
+        "title": "Average Agent Uptime",
+        "type": "stat",
+        "targets": [
+          {
+            "expr": "avg(agent_uptime_seconds) / 3600",
+            "legendFormat": "Hours"
+          }
+        ],
+        "gridPos": { "h": 4, "w": 6, "x": 18, "y": 0 }
+      },
+      {
+        "id": 5,
+        "title": "Agent Status Over Time",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "count(agents_online{status=\"online\"})",
+            "legendFormat": "Online"
+          },
+          {
+            "expr": "count(agents_online{status=\"offline\"})",
+            "legendFormat": "Offline"
+          }
+        ],
+        "gridPos": { "h": 8, "w": 12, "x": 0, "y": 4 }
+      },
+      {
+        "id": 6,
+        "title": "Agent CPU Usage",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "agent_cpu_usage_percent",
+            "legendFormat": "{{agent_id}}"
+          }
+        ],
+        "gridPos": { "h": 8, "w": 12, "x": 12, "y": 4 }
+      },
+      {
+        "id": 7,
+        "title": "Agent Memory Usage",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "agent_memory_usage_bytes / 1024 / 1024",
+            "legendFormat": "{{agent_id}} MB"
+          }
+        ],
+        "gridPos": { "h": 8, "w": 12, "x": 0, "y": 12 }
+      },
+      {
+        "id": 8,
+        "title": "Agent Network Traffic",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "rate(agent_network_bytes_sent[5m])",
+            "legendFormat": "{{agent_id}} - Sent"
+          },
+          {
+            "expr": "rate(agent_network_bytes_received[5m])",
+            "legendFormat": "{{agent_id}} - Received"
+          }
+        ],
+        "gridPos": { "h": 8, "w": 12, "x": 12, "y": 12 }
+      }
+    ]
+  }
+}

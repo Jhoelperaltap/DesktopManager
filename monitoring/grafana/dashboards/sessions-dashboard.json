@@ -1,0 +1,81 @@
+{
+  "dashboard": {
+    "title": "Remote Sessions",
+    "tags": ["sessions", "business"],
+    "timezone": "browser",
+    "panels": [
+      {
+        "id": 1,
+        "title": "Active Sessions",
+        "type": "stat",
+        "targets": [
+          {
+            "expr": "count(sessions_active{status=\"active\"})",
+            "legendFormat": "Active"
+          }
+        ],
+        "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 }
+      },
+      {
+        "id": 2,
+        "title": "Total Sessions Today",
+        "type": "stat",
+        "targets": [
+          {
+            "expr": "sum(increase(sessions_total[24h]))",
+            "legendFormat": "Total"
+          }
+        ],
+        "gridPos": { "h": 4, "w": 6, "x": 6, "y": 0 }
+      },
+      {
+        "id": 3,
+        "title": "Average Session Duration",
+        "type": "stat",
+        "targets": [
+          {
+            "expr": "avg(session_duration_seconds)",
+            "legendFormat": "Avg Duration"
+          }
+        ],
+        "gridPos": { "h": 4, "w": 6, "x": 12, "y": 0 }
+      },
+      {
+        "id": 4,
+        "title": "Session Success Rate",
+        "type": "stat",
+        "targets": [
+          {
+            "expr": "sum(sessions_completed{status=\"success\"}) / sum(sessions_completed) * 100",
+            "legendFormat": "Success %"
+          }
+        ],
+        "gridPos": { "h": 4, "w": 6, "x": 18, "y": 0 }
+      },
+      {
+        "id": 5,
+        "title": "Sessions Over Time",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "sum(rate(sessions_total[5m])) by (status)",
+            "legendFormat": "{{status}}"
+          }
+        ],
+        "gridPos": { "h": 8, "w": 24, "x": 0, "y": 4 }
+      },
+      {
+        "id": 6,
+        "title": "Session Duration Distribution",
+        "type": "heatmap",
+        "targets": [
+          {
+            "expr": "sum(rate(session_duration_seconds_bucket[5m])) by (le)",
+            "legendFormat": "{{le}}"
+          }
+        ],
+        "gridPos": { "h": 8, "w": 24, "x": 0, "y": 12 }
+      }
+    ]
+  }
+}

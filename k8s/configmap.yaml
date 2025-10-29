@@ -1,0 +1,31 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: remote-desktop-config
+  namespace: remote-desktop
+data:
+  # Database
+  DB_NAME: "remote_desktop"
+  DB_USER: "postgres"
+  DB_HOST: "postgres-service"
+  DB_PORT: "5432"
+  
+  # Redis
+  REDIS_HOST: "redis-service"
+  REDIS_PORT: "6379"
+  
+  # Signalling
+  SIGNALLING_PORT: "3000"
+  NODE_ENV: "production"
+  LOG_LEVEL: "info"
+  
+  # Backend
+  DEBUG: "False"
+  ALLOWED_HOSTS: "localhost,127.0.0.1,*.remote-desktop.local"
+  
+  # TURN
+  TURN_REALM: "remote-desktop.local"
+  
+  # JWT
+  JWT_ALGORITHM: "HS256"
+  SIGNALLING_TOKEN_LIFETIME_MINUTES: "10"
